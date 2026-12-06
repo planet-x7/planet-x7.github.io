@@ -17,11 +17,9 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 main{max-width:520px;margin:0 auto;padding:28px 20px 48px}
 h1{margin:0 0 14px;font-family:"Jost",system-ui,-apple-system,"Hiragino Sans",sans-serif;font-size:26px;font-weight:300;letter-spacing:.24em;text-indent:.24em;line-height:1.2;text-align:center}
 .date{color:var(--sub);font-size:11px;letter-spacing:.14em;text-align:center;margin:-12px 0 12px}
-#w-min{gap:0;justify-content:center}
-#w-min i{display:flex;align-items:baseline;font-style:normal}
 #body .stat small{margin-left:0}
 #body .stat b{font-variant-numeric:normal}
-h2{font-size:12px;font-weight:500;color:var(--sub);margin:32px 0 4px;letter-spacing:.06em}
+h2{font-size:12px;font-weight:500;color:var(--sub);margin:32px 0 4px;letter-spacing:.06em;text-align:center}
 .row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .chk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--sub);background:none;flex:none;cursor:pointer;color:var(--on);font-size:12px;padding:0}
 .chk.on{background:var(--acc);border-color:var(--acc)}
@@ -55,6 +53,7 @@ input.num:focus{border-color:var(--text)}
 .btn.g{background:none;color:var(--text)}
 .msg{color:var(--sub);font-size:12px;min-height:16px;margin-top:10px}
 .hide{display:none}
+#bk-tile{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .bs{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;min-width:0}
 .bs span{font-size:11px;color:var(--sub);max-width:100%;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -65,12 +64,11 @@ input.num:focus{border-color:var(--text)}
 .editing .ed{cursor:pointer;outline:1px dashed var(--sub);outline-offset:-4px}
 .chk.h{border:0;background:none;padding:0;line-height:0}
 #body .battle{grid-column:1/-1}
-.bhd{display:flex;align-items:center;gap:8px;margin:22px 0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bhd{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bh{font-size:12px;font-weight:500;color:var(--sub);letter-spacing:.06em}
-.bmini{display:none;margin-left:auto;font-size:13px;color:var(--text)}
+.bmini{display:none;font-size:13px;color:var(--text)}
 .fold .bmini{display:inline}
-.bfold{margin-left:auto;background:none;border:0;color:var(--sub);padding:4px;cursor:pointer;line-height:0}
-.fold .bfold{margin-left:4px}
+.bfold{position:absolute;right:0;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--sub);padding:4px;cursor:pointer;line-height:0}
 #battle:not(.fold) .bfold svg{transform:rotate(180deg)}
 #battle.fold #b-main{display:none}
 .bdays,.bsq{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -140,7 +138,7 @@ main{padding-bottom:96px}
 
 <h2>Total</h2>
 <div class="stat s3">ランニング<span><b id="t-km">0</b><small>km</small></span></div>
-<div class="stat s3">読書<span id="w-min"><b>0</b><small>min</small></span></div>
+<div class="stat s3" id="bk-tile">読書<span><b id="t-bk">0</b><small>冊</small></span></div>
 <div class="stat s3">コンテンツ<span><b id="t-cn">0</b></span></div>
 </div>
 </div>
@@ -166,7 +164,7 @@ let base={km:0,min:0,cn:0};
 
 window.__ready=true;
 var LK="planet-log-v1",SK="planet-session-v1";
-var mode="run",pendingMode=null;
+var pendingMode=null;
 var db=null,me=null,view=null,log={},others={},subbed=false,busy=false,dirty=false;
 var localLog={};try{localLog=JSON.parse(localStorage.getItem(LK)||"{}")}catch(e){}
 function $(i){return document.getElementById(i)}
@@ -202,11 +200,10 @@ function curLog(){return view===(me&&me.id)?log:((others[view]&&others[view].day
 function render(){
   if(!me)return;
   var L=curLog(),ro=view!==me.id,t=L[today]||{};
-  lastLock=locked();var lk=!ro&&lastLock&&!editOn();
+  lastLock=locked();var lk=false;
   $("body").className=(ro?"ro":"")+(lk?" lk":"");
   $("km").disabled=ro||lk;$("min").disabled=ro||lk;
-  var wmd=(ro?(others[view]&&others[view].mode):mode)==="walk",d=wmd?{run:t.wk,rs:t.ws,km:t.wkm}:t;
-  $("n-run").textContent=wmd?"ウォーキング":"ランニング";
+  var d=t;
   chk("c-wake",!!t.wake);runChk(d);chk("c-read",!!t.read);chk("c-video",(t.cn||0)>0);
   $("km").value=d.km||"";$("min").value=fmtIn(t.min);$("u-min").style.visibility=(t.min>=60&&t.min%60===0)?"hidden":"visible";$("cn").textContent=t.cn||0;
   setS("s-wake",streak(L,function(x){return x.wake||x.w2}));
@@ -225,7 +222,7 @@ function render(){
   for(var k in L){km+=+L[k].km||0;mn+=+L[k].min||0;cn+=+L[k].cn||0}
   var B=view===me.id?base:((others[view]&&others[view].base)||{});km+=+B.km||0;mn+=+B.min||0;cn+=+B.cn||0;
   $("t-km").textContent=Math.round(km*10)/10;
-  $("w-min").innerHTML=fmt(mn);
+  var bk=view===me.id?books:((others[view]&&others[view].books)||0);$("t-bk").textContent=bk;
   $("t-cn").textContent=cn;
 }
 function renderTabs(){
@@ -239,18 +236,18 @@ function renderTabs(){
 function snap(x){return{wake:!!x.wake,run:!!x.run,rs:!!x.rs,read:!!x.read,wk:!!x.wk,ws:!!x.ws}}
 function mine(fn){return function(){
   var late=locked();
-  if(view!==me.id||(late&&!editOn()))return;
+  if(view!==me.id)return;
   var t=day(),pre=snap(t);fn(t);
   if(!t.b)t.b=pre;
   if(!late)t.b=snap(t);
   save();render()}}
 $("c-wake").onclick=mine(function(t){t.wake=!t.wake});
-$("c-run").onclick=mine(function(t){if(mode==="walk"){if(!t.wk){t.wk=true;t.ws=false;if(!t.wkm)t.wkm=1}else if(!t.ws){t.ws=true}else{t.wk=false;t.ws=false;t.wkm=0};return}if(!t.run){t.run=true;t.rs=false;if(!t.km)t.km=2}else if(!t.rs){t.rs=true}else{t.run=false;t.rs=false;t.km=0}});
+$("c-run").onclick=mine(function(t){if(!t.run){t.run=true;t.rs=false;if(!t.km)t.km=2}else if(!t.rs){t.rs=true}else{t.run=false;t.rs=false;t.km=0}});
 $("c-read").onclick=mine(function(t){t.read=!t.read;if(t.read){if(!t.min)t.min=20}else t.min=0});
 $("c-video").onclick=mine(function(t){t.cn=t.cn>0?0:1});
 $("p").onclick=mine(function(t){t.cn++});
 $("m").onclick=mine(function(t){t.cn=Math.max(0,t.cn-1)});
-$("km").onchange=function(){var v=this.value;mine(function(t){if(mode==="walk"){t.wkm=Math.max(0,parseFloat(v)||0);if(t.wkm>0)t.wk=true}else{t.km=Math.max(0,parseFloat(v)||0);if(t.km>0)t.run=true}})()};
+$("km").onchange=function(){var v=this.value;mine(function(t){t.km=Math.max(0,parseFloat(v)||0);if(t.km>0)t.run=true})()};
 $("min").onfocus=function(){var t=curLog()[today]||{};this.value=t.min||""};
 $("min").onblur=function(){if(me)render()};
 $("min").onchange=function(){var v=this.value;mine(function(t){t.min=Math.max(0,parseMin(v)||0);if(t.min>0)t.read=true})()};
@@ -258,7 +255,7 @@ var w=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],n=new Date();
 $("date").textContent=key(n).replace(/-/g,".")+" "+w[n.getDay()];
 
 const ready=!cfg.apiKey.startsWith("YOUR");
-let fa=null,fdb=null,unsub=null,pendingName="",editFlag=false;
+let fa=null,fdb=null,unsub=null,pendingName="",editFlag=false,books=0;
 if(ready){const app=initializeApp(cfg);fa=getAuth(app);fdb=getFirestore(app);
   onSnapshot(doc(fdb,"config","edit"),d=>{editFlag=d.exists()&&!!d.data().on;applyEdit();if(me)render()},()=>{})}
 async function emailOf(n){return(await hash("planet:"+n)).slice(0,32)+"@planet.example"}
@@ -266,7 +263,7 @@ function save(){try{localStorage.setItem(LK,JSON.stringify(log))}catch(e){}dirty
 async function flush(){
   if(busy||!fdb||!me)return;busy=true;
   while(dirty){dirty=false;
-    try{await setDoc(doc(fdb,"logs",me.id),{name:me.name,days:log,base:base,mode:mode});msg("")}
+    try{await setDoc(doc(fdb,"logs",me.id),{name:me.name,days:log,base:base,books:books});msg("")}
     catch(e){msg("保存できませんでした")}
   }
   busy=false;
@@ -274,13 +271,10 @@ async function flush(){
 function showAuth(){$("auth").className="auth";$("app").classList.add("hide");me=null;msg("")}
 async function enter(user){
   const ref=doc(fdb,"logs",user.uid),s=await getDoc(ref);
-  let name=pendingName,md="run";
-  if(s.exists()){name=s.data().name||name;log=JSON.parse(JSON.stringify(s.data().days||{}));base=s.data().base||{km:0,min:0,cn:0};md=s.data().mode||"run"}
-  if(pendingMode!==null){md=pendingMode;pendingMode=null}
-  mode=md;
-  if(!s.exists()){name=name||"名前未設定";log=JSON.parse(JSON.stringify(localLog));await setDoc(ref,{name:name,days:log,base:base,mode:mode})}
+  let name=pendingName;
+  if(s.exists()){name=s.data().name||name;log=JSON.parse(JSON.stringify(s.data().days||{}));base=s.data().base||{km:0,min:0,cn:0};books=+s.data().books||0}
+  else{name=name||"名前未設定";log=JSON.parse(JSON.stringify(localLog));books=0;await setDoc(ref,{name:name,days:log,base:base,books:books})}
   me={id:user.uid,name:name};view=user.uid;
-  if(s.exists()&&(s.data().mode||"run")!==mode){dirty=true;flush()}
   $("auth").className="auth hide";$("app").classList.remove("hide");applyEdit();msg("");
   if(!unsub){unsub=onSnapshot(collection(fdb,"logs"),q=>{
     const o={};q.forEach(d=>{o[d.id]=d.data()});others=o;
@@ -299,16 +293,16 @@ async function toggleEdit(){
 async function authGo(create){
   const name=$("nm").value.trim(),pw=$("pw").value;
   if(!name&&pw==="hashibakaisei"){$("pw").value="";toggleEdit();return}
-  let pw2=pw,walk=false;const wk=pw.match(/\+?walking$/i);if(wk&&pw.length>wk[0].length){pw2=pw.slice(0,pw.length-wk[0].length);walk=true}
+  const pw2=pw;
   if(!name||!pw2){msg("名前とパスワードを入力してください");return}
   if(pw2.length<6){msg("パスワードは6文字以上にしてください");return}
-  msg("確認中…");pendingName=name;pendingMode=walk?"walk":"run";
+  msg("確認中…");pendingName=name;
   try{
     const e=await emailOf(name);
     if(create)await createUserWithEmailAndPassword(fa,e,pw2);
     else await signInWithEmailAndPassword(fa,e,pw2);
   }catch(err){
-    pendingMode=null;const c=err.code||"";
+    const c=err.code||"";
     msg(c==="auth/email-already-in-use"?"その名前はすでに使われています":
       c==="auth/weak-password"?"パスワードは6文字以上にしてください":
       (c==="auth/invalid-credential"||c==="auth/user-not-found"||c==="auth/wrong-password")?"名前かパスワードが違います":
@@ -319,7 +313,7 @@ async function authGo(create){
 (function(){var f=false;try{f=localStorage.getItem("planet-bfold")==="1"}catch(e){}
 $("battle").classList.toggle("fold",f);
 $("b-hd").onclick=function(){var x=$("battle").classList.toggle("fold");try{localStorage.setItem("planet-bfold",x?"1":"0")}catch(e){}}})();
-setInterval(function(){var k=key(new Date());if(!me)return;if(k!==today){today=k;render()}else if(locked()!==lastLock)render()},30000);
+setInterval(function(){var k=key(new Date());if(!me)return;if(k!==today){today=k;render()}},30000);
 
 {
   const rawSum=()=>{let km=0,mn=0,cn=0;for(const k in log){km+=+log[k].km||0;mn+=+log[k].min||0;cn+=+log[k].cn||0}return{km,mn,cn}};
@@ -342,14 +336,19 @@ setInterval(function(){var k=key(new Date());if(!me)return;if(k!==today){today=k
   });
   let el=$("t-km").closest(".stat");el.classList.add("ed");
   el.onclick=()=>{if(!ok())return;const v=prompt("ランニング累計距離（km）",String(Math.round((rawSum().km+(base.km||0))*10)/10));if(v===null)return;const n=parseFloat(v);if(isNaN(n)||n<0)return;base.km=Math.round((n-rawSum().km)*10)/10;save();render()};
-  el=$("w-min").closest(".stat");el.classList.add("ed");
-  el.onclick=()=>{if(!ok())return;const v=prompt("読書累計時間（分、または 1h30 の形式）",String(rawSum().mn+(base.min||0)));if(v===null)return;const n=parseMin(v);if(n===null||n<0)return;base.min=n-rawSum().mn;save();render()};
+  $("bk-tile").classList.add("ed");
   el=$("t-cn").closest(".stat");el.classList.add("ed");
   el.onclick=()=>{if(!ok())return;const v=prompt("コンテンツ制作累計（本）",String(rawSum().cn+(base.cn||0)));if(v===null)return;const n=parseInt(v);if(isNaN(n)||n<0)return;base.cn=n-rawSum().cn;save();render()};
   const note=document.createElement("div");note.className="edn";note.textContent="編集モード：STREAKとTOTALの数字をタップして修正";
   $("body").parentNode.insertBefore(note,$("body"));
   applyEdit();
 }
+(function(){var n=0,tm=null,el=$("bk-tile");
+el.onclick=function(){if(!me||view!==me.id)return;n++;clearTimeout(tm);tm=setTimeout(function(){var c=n;n=0;
+if(c===2){books++}else if(c===3){books=Math.max(0,books-1)}
+else if(c===1&&editOn()){var v=prompt("読書の冊数",String(books));if(v===null)return;var x=parseInt(v);if(isNaN(x)||x<0)return;books=x}
+else return;
+save();render()},320)}})();
 $("login").onclick=()=>authGo(false);
 $("signup").onclick=()=>authGo(true);
 $("out").onclick=()=>{if(fa)signOut(fa)};
