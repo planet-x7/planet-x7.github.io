@@ -48,11 +48,40 @@ input.num:focus{border-color:var(--text)}
 .auth{display:flex;flex-direction:column;gap:14px;margin-top:36px}
 .auth input{border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);font-size:16px;padding:10px 0;outline:none;border-radius:0}
 .auth input:focus{border-color:var(--text)}
+.pwr{position:relative}
+.pwr input{width:100%;padding-right:40px}
+#eye{position:absolute;right:0;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;color:var(--sub);cursor:pointer;line-height:0}
 .btns{display:flex;gap:10px;margin-top:8px}
 .btn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:var(--on);font-size:14px;cursor:pointer}
 .btn.g{background:none;color:var(--text)}
 .msg{color:var(--sub);font-size:12px;min-height:16px;margin-top:10px}
 .hide{display:none}
+#rv{display:none;position:fixed;inset:0;z-index:90;background:var(--bg);opacity:0;transition:opacity .5s ease;--i1:color-mix(in srgb,var(--text) 66%,transparent);--i2:color-mix(in srgb,var(--text) 38%,transparent);color:var(--i1)}
+#rvhd{position:absolute;top:17%;left:0;right:0;text-align:center;opacity:0;transition:opacity 1.5s ease}
+#rvhd.on{opacity:1}
+.rvttl{font-family:"Jost","Zen Kaku Gothic New",system-ui,sans-serif;font-size:26px;font-weight:300;letter-spacing:.06em;line-height:1.2;color:var(--i1)}
+.rvrng{font-size:12px;letter-spacing:.08em;margin-top:8px;color:var(--i2)}
+.rvpg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 28px;opacity:0;transition:opacity 1.5s ease;pointer-events:none}
+.rvpg.on{opacity:1}
+.rvl{font-size:12px;letter-spacing:.06em;margin-bottom:14px;color:var(--i2)}
+.rvbt{display:flex;justify-content:center;gap:48px}
+.rvbc{text-align:center;min-width:84px;max-width:140px}
+.rvnm{font-size:11px;color:var(--i2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvnum{font-size:44px;font-weight:300;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--i1)}
+.rvres{margin-top:20px;font-size:22px;letter-spacing:.3em;text-indent:.3em;color:var(--i1);opacity:0}
+.rvdays{width:100%;max-width:330px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.rvdc{text-align:center}
+.rvdc i{display:block;font-style:normal;font-size:10px;margin-bottom:5px;color:var(--i2)}
+.rvdc div{width:100%;aspect-ratio:1;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--i1)}
+.rvdc.no div{color:var(--i2)}
+.rvcnt{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:24px;opacity:0;transition:opacity .3s}
+.rvcnt b{font-size:44px;font-weight:300;line-height:1.15;color:var(--i1);font-variant-numeric:tabular-nums}
+.rvcnt small,.rvbig small{font-size:13px;font-weight:400;color:var(--i2)}
+.rvcnt small{margin-left:-4px}
+.rvbig{font-size:44px;font-weight:300;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--i1)}
+.rvbig small{margin-left:3px}
+.rvmid{font-size:30px;font-weight:300;line-height:1.25;font-variant-numeric:tabular-nums;color:var(--i1);text-align:center}
+.rvpop{display:inline-block}
 #bk-tile{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .bs{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px;min-width:0}
@@ -73,7 +102,8 @@ input.num:focus{border-color:var(--text)}
 #battle.fold #b-main{display:none}
 .bdays,.bsq{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .bdays span{font-size:10px;color:var(--sub);text-align:center}
-.bcap{font-size:11px;color:var(--sub);margin:12px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcap{position:relative;height:14px;margin:12px 0 6px;font-size:11px;color:var(--sub)}
+.bcap span{position:absolute;left:calc((100% - 36px)/14);transform:translateX(-50%);white-space:nowrap;max-width:88px;overflow:hidden;text-overflow:ellipsis}
 .sq{position:relative;aspect-ratio:1;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--sub);overflow:hidden}
 .sq::before{content:"";position:absolute;inset:0;background:var(--acc);opacity:var(--o,0)}
 .sq i{position:relative;font-style:normal}
@@ -110,7 +140,7 @@ main{padding-bottom:96px}
 
 <div id="auth" class="auth hide">
 <input id="nm" placeholder="名前" autocomplete="username" maxlength="20">
-<input id="pw" type="password" placeholder="パスワード" autocomplete="current-password" maxlength="40">
+<div class="pwr"><input id="pw" type="password" placeholder="パスワード" autocomplete="current-password" maxlength="40"><button type="button" id="eye" aria-label="パスワードを表示"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <div class="btns"><button class="btn" id="login">ログイン</button><button class="btn g" id="signup">新規作成</button></div>
 </div>
 <div class="msg" id="msg">接続中…</div>
@@ -128,8 +158,8 @@ main{padding-bottom:96px}
 <div class="battle" id="battle"><div class="bhd" id="b-hd"><span class="bh">Weekly Battle</span><span class="bmini" id="b-mini"></span><button class="bfold" id="b-fold" aria-label="折りたたむ"><svg viewBox="0 0 12 12" width="14" height="14"><path d="M2 4.5L6 8.5L10 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <div id="b-main"><div class="bt"><div class="bs"><span id="b-nme"></span><b id="b-me">0</b></div><div class="bs"><span id="b-nop"></span><b id="b-op">–</b></div></div>
 <div class="bdays"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
-<div class="bcap" id="b-cme"></div><div class="bsq" id="b-rme"></div>
-<div class="bcap" id="b-cop"></div><div class="bsq" id="b-rop"></div></div></div>
+<div class="bcap"><span id="b-cme"></span></div><div class="bsq" id="b-rme"></div>
+<div class="bcap"><span id="b-cop"></span></div><div class="bsq" id="b-rop"></div></div></div>
 <h2>Streak</h2>
 <div class="stat s4">6時起き<span><b id="s-wake">0</b><small>日</small></span></div>
 <div class="stat s4">ランニング<span><b id="s-run">0</b><small>日</small></span></div>
@@ -143,12 +173,19 @@ main{padding-bottom:96px}
 </div>
 </div>
 </main>
+<div id="rv"><div id="rvhd"><div class="rvttl">Weekly Review</div><div class="rvrng" id="rv_rng"></div></div>
+<div class="rvpg" id="rv_p0"><div class="rvl">Weekly Battle</div><div class="rvbt"><div class="rvbc"><div class="rvnm" id="rv_n1"></div><div class="rvnum" id="rv_b1">0</div></div><div class="rvbc"><div class="rvnm" id="rv_n2"></div><div class="rvnum" id="rv_b2">0</div></div></div><div class="rvres" id="rv_res"></div></div>
+<div class="rvpg" id="rv_p1"><div class="rvl">6時起き</div><div class="rvdays" id="rv_days"></div><div class="rvcnt" id="rv_cnt"><b id="rv_wk">0</b><b>/</b><b>7</b><small>日</small></div></div>
+<div class="rvpg" id="rv_p2"><div class="rvl">ランニング</div><div class="rvbig"><span id="rv_rn" class="rvpop">0.0</span><small>km</small></div></div>
+<div class="rvpg" id="rv_p3"><div class="rvl">読書</div><div class="rvbig"><span id="rv_rd" class="rvpop">0h00min</span></div><div class="rvl" style="margin-top:28px">Total</div><div class="rvmid"><span id="rv_rt" class="rvpop">0h00min</span></div></div>
+<div class="rvpg" id="rv_p4"><div class="rvl">コンテンツ</div><div class="rvbig"><span id="rv_vd" class="rvpop">0</span><small>本</small></div></div></div>
 <script>
 var hold=1400;
 (function(){var d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(),w=/[?&]daikichi/.test(location.search);
 try{if(localStorage.getItem("planet-day")!==k){localStorage.setItem("planet-day",k);if(Math.random()<0.01)w=true}}catch(e){}
 var sp=document.querySelector("#splash span");if(w&&sp){sp.textContent="大吉";hold=2400}})();
-setTimeout(function(){var e=document.getElementById("splash");if(!e)return;e.className="off";setTimeout(function(){e.remove()},600)},hold);
+window.__splashDone=new Promise(function(r){window.__sdRes=r});
+setTimeout(function(){var e=document.getElementById("splash");if(!e){window.__sdRes();return}e.className="off";setTimeout(function(){e.remove();window.__sdRes()},600)},hold);
 setTimeout(function(){if(!window.__ready){var m=document.getElementById("msg");if(m)m.textContent="読み込めませんでした。https://planet-x7.github.io/ から開いてください"}},4000);
 </script>
 <script type="module">
@@ -281,6 +318,7 @@ async function enter(user){
     if(me){renderTabs();render()}
   },()=>msg("相手のデータを読み込めません"))}
   renderTabs();render();
+  maybeReview();
 }
 function editOn(){return editFlag}
 function applyEdit(){$("app").classList.toggle("editing",editFlag)}
@@ -349,6 +387,82 @@ if(c===2){books++}else if(c===3){books=Math.max(0,books-1)}
 else if(c===1&&editOn()){var v=prompt("読書の冊数",String(books));if(v===null)return;var x=parseInt(v);if(isNaN(x)||x<0)return;books=x}
 else return;
 save();render()},320)}})();
+
+let reviewed=false;
+const rvq=i=>document.getElementById(i),rvSleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rvRead=m=>Math.floor(m/60)+"h"+String(m%60).padStart(2,"0")+"min";
+function rvCount(el,from,to,dur,f){return new Promise(res=>{const t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=f(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
+function rvBump(el){el.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:380,easing:"ease-out"})}
+function rvStamp(cell,ok){
+  cell.innerHTML='<svg viewBox="0 0 32 32" width="62%" height="62%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">'+(ok?'<circle cx="16" cy="16" r="11"/>':'<path d="M9 9L23 23"/><path d="M23 9L9 23"/>')+'</svg>';
+  cell.firstChild.animate([{transform:"scale(2.6) rotate(-16deg)",opacity:0},{transform:"scale(.9) rotate(3deg)",opacity:1,offset:.6},{transform:"scale(1) rotate(0deg)",opacity:1}],{duration:260,easing:"ease-in",fill:"both"});
+  cell.animate([{transform:"scale(1)"},{transform:"scale(1)",offset:.55},{transform:"scale(.92)",offset:.65},{transform:"scale(1)"}],{duration:300,easing:"ease-out"});
+}
+async function rvWaitOthers(ms){const t=Date.now();while(Date.now()-t<ms){if(Object.keys(others).some(i=>i!==me.id))return;await rvSleep(100)}}
+async function playReview(){
+  const ov=rvq("rv");
+  try{
+    const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)-7);
+    const days=[];for(let i=0;i<7;i++){days.push(new Date(d));d.setDate(d.getDate()+1)}
+    const ks=days.map(key);
+    const sum=(L,f)=>ks.reduce((s,k)=>s+(L[k]?(+L[k][f]||0):0),0);
+    const score=L=>ks.reduce((s,k)=>s+dayScore(L[k]),0);
+    const ids=Object.keys(others).filter(i=>i!==me.id).sort(),opp=ids.length?others[ids[0]]:null;
+    const ms=score(log),os=opp?score(opp.days||{}):0;
+    const wakeArr=ks.map(k=>!!(log[k]&&log[k].wake)),wakeN=wakeArr.filter(Boolean).length;
+    const km10=Math.round(sum(log,"km")*10),wMin=Math.round(sum(log,"min")),cnN=Math.round(sum(log,"cn"));
+    let allMin=+base.min||0;for(const k in log)allMin+=+log[k].min||0;allMin=Math.round(allMin);
+    const startMin=Math.max(0,allMin-wMin);
+    rvq("rv_rng").textContent=(days[0].getMonth()+1)+"."+days[0].getDate()+" – "+(days[6].getMonth()+1)+"."+days[6].getDate();
+    rvq("rv_n1").textContent=me.name;rvq("rv_n2").textContent=opp?(opp.name||"相手"):"";
+    const dn=["月","火","水","木","金","土","日"];
+    rvq("rv_days").innerHTML=wakeArr.map((w,i)=>'<div class="rvdc'+(w?"":" no")+'"><i>'+dn[i]+'</i><div></div></div>').join("");
+    rvq("rv_rd").textContent="0h00min";rvq("rv_rt").textContent=rvRead(startMin);
+    const A={
+      rv_p0:async()=>{
+        await Promise.all([rvCount(rvq("rv_b1"),0,ms,1100,String),rvCount(rvq("rv_b2"),0,os,1100,String)]);
+        const kind=ms>os?"win":ms<os?"lose":"draw",r=rvq("rv_res");
+        r.textContent=kind==="win"?"勝利":kind==="lose"?"敗北":"引き分け";
+        if(kind==="win"||(kind==="draw"&&ms===28&&os===28)){r.style.opacity="1";r.animate([{transform:"scale(.9)"},{transform:"scale(1.4)",offset:.45},{transform:"scale(1)"}],{duration:480,easing:"ease-out"});await rvSleep(600)}
+        else{r.animate([{opacity:0},{opacity:1}],{duration:1100,easing:"ease",fill:"forwards"});await rvSleep(1200)}
+      },
+      rv_p1:async()=>{
+        const cells=rvq("rv_days").querySelectorAll(".rvdc div");
+        for(let i=0;i<7;i++){rvStamp(cells[i],wakeArr[i]);await rvSleep(260)}
+        rvq("rv_cnt").style.opacity="1";await rvSleep(300);
+        await rvCount(rvq("rv_wk"),0,wakeN,800,String);rvBump(rvq("rv_wk"));
+      },
+      rv_p2:async()=>{await rvCount(rvq("rv_rn"),0,km10,1500,v=>(v/10).toFixed(1));rvBump(rvq("rv_rn"))},
+      rv_p3:async()=>{
+        await rvCount(rvq("rv_rd"),0,wMin,1100,rvRead);rvBump(rvq("rv_rd"));await rvSleep(200);
+        await rvCount(rvq("rv_rt"),startMin,allMin,1100,rvRead);rvBump(rvq("rv_rt"));
+      },
+      rv_p4:async()=>{await rvCount(rvq("rv_vd"),0,cnN,1200,String);rvBump(rvq("rv_vd"))}
+    };
+    const pages=(opp?["rv_p0"]:[]).concat(["rv_p1","rv_p2","rv_p3","rv_p4"]);
+    ov.style.display="block";void ov.offsetWidth;ov.style.opacity="1";
+    await rvSleep(300);
+    for(let n=0;n<pages.length;n++){
+      const el=rvq(pages[n]);el.classList.add("on");if(n===0)rvq("rvhd").classList.add("on");
+      await rvSleep(1500);const t0=Date.now();
+      await A[pages[n]]();
+      await rvSleep(Math.max(0,3000-(Date.now()-t0)));
+      el.classList.remove("on");if(n===pages.length-1)rvq("rvhd").classList.remove("on");
+      await rvSleep(1500);
+    }
+    ov.style.opacity="0";await rvSleep(600);
+  }catch(e){}
+  ov.style.display="none";ov.style.opacity="0";
+}
+function maybeReview(){
+  if(reviewed)return;
+  if(new Date().getDay()!==1&&!/[?&]review/.test(location.search))return;
+  reviewed=true;
+  (async()=>{try{await(window.__splashDone||Promise.resolve());await rvWaitOthers(2000);await playReview()}catch(e){rvq("rv").style.display="none"}})();
+}
+const EYE_ON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
+$("eye").onclick=()=>{const pw=$("pw"),hide=pw.type==="password";pw.type=hide?"text":"password";$("eye").innerHTML=hide?EYE_OFF:EYE_ON;$("eye").setAttribute("aria-label",hide?"パスワードを隠す":"パスワードを表示")};
 $("login").onclick=()=>authGo(false);
 $("signup").onclick=()=>authGo(true);
 $("out").onclick=()=>{if(fa)signOut(fa)};
